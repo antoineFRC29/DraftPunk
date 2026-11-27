@@ -2,17 +2,54 @@
   // Fusionne les données générées depuis Wikipedia / Wikidata et les données éditoriales, qui priment.
   const buildDB = (list, wiki) => list.map(p => ({ ...(wiki[p.name] || {}), ...p, clubs: p.clubs || wiki[p.name]?.clubs || [] }));
 
+
+  // Icônes au trait (24×24), dessinées en currentColor.
+  const ICON_PATHS = {
+    foot: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4.3 3.1-1.6 5H9.3l-1.6-5zM12 3v4.5M16.3 10.6l4.3-1.4M14.7 15.6l2.6 3.7M9.3 15.6l-2.6 3.7M7.7 10.6L3.4 9.2"/>',
+    nba: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>',
+    rugby: '<ellipse cx="12" cy="12" rx="9.5" ry="5.5" transform="rotate(-45 12 12)"/><path d="M9 15l6-6M10.3 12.3l1.4 1.4M11.3 11.3l1.4 1.4M12.3 10.3l1.4 1.4"/>',
+    music: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+    cinema: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3.3 9L4.5 4.6 20.2 3l.6 4.4zM8.4 4.2L10 8.6M13.6 3.7l1.6 4.4"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    ruler: '<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M10.5 8v4M14 8v3M17.5 8v4"/>',
+    cake: '<path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 15.5c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0M12 11V8M12 5v.5"/>',
+    medal: '<circle cx="12" cy="15" r="5"/><path d="M8.5 11.4L6 3h4l2 5 2-5h4l-2.5 8.4"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+    shirt: '<path d="M9 3L4 6l2 4 2-1v12h8V9l2 1 2-4-5-3c-.5 1.5-1.6 2.3-3 2.3S9.5 4.5 9 3z"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v5"/>',
+    weight: '<path d="M6.5 8h11L20 20H4z"/><circle cx="12" cy="5.5" r="2.5"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    note: '<circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10 17V5l10-2v12"/>',
+    disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 0-6 6"/>',
+    film: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18M16 3v18M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4"/>',
+    book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6"/>',
+    glasses: '<circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14c1.3-1 2.7-1 4 0M3 14l1.5-7M21 14l-1.5-7"/>',
+    mask: '<path d="M4 4h16v7a8 8 0 0 1-16 0zM8.5 9.5h1M14.5 9.5h1M9 14c1.8 1.4 4.2 1.4 6 0"/>',
+    hammer: '<path d="M14.5 3.5l6 6-3 3-6-6zM13 8l-9 9a1.4 1.4 0 0 0 2 2l9-9"/>',
+    box: '<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/>',
+    gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 4 6 4 7 7c.5 1 3 1 5 1zm0 0c1.5-4 6-4 5-1-.5 1-3 1-5 1z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alert: '<path d="M12 3.5l9 16.5H3zM12 10v4M12 17v.3"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    equal: '<path d="M5 9h14M5 15h14"/>',
+  };
+  const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
+  const I = Object.fromEntries(Object.keys(ICON_PATHS).map(k => [k, ic(k)]));
+
   // Malus de note pour un joueur placé hors de son poste.
   const HORS_POSTE = 10;
 
   // Indices communs aux deux sports.
   const CLUE = {
-    poste: { id: "poste", label: "Poste", icon: "🧭", values: p => [p.pos] },
-    taille: { id: "taille", label: "Taille", icon: "📏", values: p => (p.h ? [`${p.h} cm`] : []) },
-    naissance: { id: "naissance", label: "Année de naissance", short: "Né en", icon: "🎂", values: p => (p.y ? [String(p.y)] : []) },
-    recompense: { id: "recompense", label: "Récompense", icon: "🏅", values: p => p.awards || [] },
-    trophee: { id: "trophee", label: "Trophée gagné", short: "Trophée", icon: "🏆", values: p => p.trophies || [] },
-    pays: { id: "pays", label: "Sélection nationale", short: "Pays", icon: "🌍", values: p => [p.nat] },
+    poste: { id: "poste", label: "Poste", icon: I.compass, values: p => [p.pos] },
+    taille: { id: "taille", label: "Taille", icon: I.ruler, values: p => (p.h ? [`${p.h} cm`] : []) },
+    naissance: { id: "naissance", label: "Année de naissance", short: "Né en", icon: I.cake, values: p => (p.y ? [String(p.y)] : []) },
+    recompense: { id: "recompense", label: "Récompense", icon: I.medal, values: p => p.awards || [] },
+    trophee: { id: "trophee", label: "Trophée gagné", short: "Trophée", icon: I.trophy, values: p => p.trophies || [] },
+    pays: { id: "pays", label: "Sélection nationale", short: "Pays", icon: I.globe, values: p => [p.nat] },
   };
 
   const MUSIC_GENRES = ["Rock", "Rap US", "Rap FR", "Techno", "Électro", "Pop", "Soul & Funk", "Reggae", "Chanson", "Monde"];
@@ -24,7 +61,7 @@
   // ---------- Thèmes : base de joueurs, postes, formations et indices ----------
   const SPORTS = {
     foot: {
-      label: "Football", icon: "⚽",
+      label: "Football", icon: I.foot,
       db: buildDB(PLAYERS, WIKI),
       slot: {
         G: { label: "Gardien", short: "G", fits: ["Gardien"] },
@@ -38,13 +75,13 @@
       positions: [["Gardien", "Gardiens"], ["Défenseur", "Défenseurs"], ["Milieu", "Milieux"], ["Attaquant", "Attaquants"]],
       cats: [
         CLUE.poste, CLUE.taille, CLUE.naissance, CLUE.recompense, CLUE.trophee,
-        { id: "club", label: "Club fréquenté", short: "Club", icon: "🏟️", values: p => p.clubs || [] },
+        { id: "club", label: "Club fréquenté", short: "Club", icon: I.shield, values: p => p.clubs || [] },
         CLUE.pays,
-        { id: "selections", label: "Nombre de sélections", short: "Sélections", icon: "🎽", values: p => (p.caps ? [`${p.caps} sélections`] : []) },
+        { id: "selections", label: "Nombre de sélections", short: "Sélections", icon: I.shirt, values: p => (p.caps ? [`${p.caps} sélections`] : []) },
       ],
     },
     nba: {
-      label: "NBA", icon: "🏀",
+      label: "NBA", icon: I.nba,
       db: buildDB(NBA_PLAYERS, WIKI_NBA),
       slot: {
         G: { label: "Meneur / Arrière", short: "G", fits: ["Meneur", "Arrière"] },
@@ -59,32 +96,32 @@
       positions: [["Meneur", "Meneurs"], ["Arrière", "Arrières"], ["Ailier", "Ailiers"], ["Ailier fort", "Ailiers forts"], ["Pivot", "Pivots"]],
       cats: [
         CLUE.poste, CLUE.taille, CLUE.naissance, CLUE.recompense, CLUE.trophee,
-        { id: "franchise", label: "Équipe", icon: "🏀", values: p => p.clubs || [] },
+        { id: "franchise", label: "Équipe", icon: I.nba, values: p => p.clubs || [] },
         CLUE.pays,
-        { id: "draft", label: "Draft", icon: "🎯", values: p => (p.draft ? [p.draft] : []) },
-        { id: "universite", label: "Université", icon: "🎓", values: p => (p.college ? [p.college] : []) },
+        { id: "draft", label: "Draft", icon: I.target, values: p => (p.draft ? [p.draft] : []) },
+        { id: "universite", label: "Université", icon: I.cap, values: p => (p.college ? [p.college] : []) },
       ],
     },
     rugby: {
-      label: "Rugby", icon: "🏉",
+      label: "Rugby", icon: I.rugby,
       db: RUGBY_DB,
       slot: { A: { label: "Équipe", short: "★", fits: [...new Set(RUGBY_DB.map(p => p.pos))] } },
       formations: { libre: { label: "5 joueurs", slots: ["A", "A", "A", "A", "A"] } },
       positions: RUGBY_FILTERS.map(n => [n, n]),
       cats: [
         CLUE.taille,
-        { id: "poids", label: "Poids", icon: "⚖️", values: p => (p.w ? [`${p.w} kg`] : []) },
-        { id: "club", label: "Club fréquenté", short: "Club", icon: "🏟️", values: p => p.clubs || [] },
+        { id: "poids", label: "Poids", icon: I.weight, values: p => (p.w ? [`${p.w} kg`] : []) },
+        { id: "club", label: "Club fréquenté", short: "Club", icon: I.shield, values: p => p.clubs || [] },
         CLUE.pays,
-        { id: "selections", label: "Nombre de sélections", short: "Sélections", icon: "🎽", values: p => (p.caps ? [`${p.caps} sélections`] : []) },
-        { id: "titre", label: "Titre", icon: "🏆", values: p => p.trophies || [] },
+        { id: "selections", label: "Nombre de sélections", short: "Sélections", icon: I.shirt, values: p => (p.caps ? [`${p.caps} sélections`] : []) },
+        { id: "titre", label: "Titre", icon: I.trophy, values: p => p.trophies || [] },
       ],
     },
     music: {
-      label: "DOUREUHHH", icon: "🎪",
+      label: "DOUREUHHH", icon: I.music,
       unrated: true,    // pas de note ni de vainqueur : la line-up est une affaire de goût
       unit: "artiste", thisUnit: "cet artiste",
-      endTitle: "🎪 Les line-ups sont prêtes !",
+      endTitle: `${I.music} Les line-ups sont prêtes !`,
       desc: {
         mystery: "Enchéris sur des artistes dont tu ne connais que quelques indices. Compose ta line-up de festival.",
         special: "Les artistes sont connus d'avance : à toi de les arracher à l'enchère pour composer ta line-up.",
@@ -94,18 +131,18 @@
       formations: { lineup: { label: "5 artistes", slots: ["A", "A", "A", "A", "A"] } },
       positions: MUSIC_GENRES.map(g => [g, g]),
       cats: [
-        { id: "date", label: "Naissance / formation", short: "Date", icon: "📅", values: p => (p.date ? [p.date] : []) },
-        { id: "titre", label: "Titre", icon: "🎵", values: p => p.songs || [] },
-        { id: "album", label: "Album", icon: "💿", values: p => p.albums || [] },
-        { id: "nationalite", label: "Nationalité", short: "Pays", icon: "🌍", values: p => [p.nat] },
+        { id: "date", label: "Naissance / formation", short: "Date", icon: I.calendar, values: p => (p.date ? [p.date] : []) },
+        { id: "titre", label: "Titre", icon: I.note, values: p => p.songs || [] },
+        { id: "album", label: "Album", icon: I.disc, values: p => p.albums || [] },
+        { id: "nationalite", label: "Nationalité", short: "Pays", icon: I.globe, values: p => [p.nat] },
       ],
     },
     cinema: {
-      label: "Coupez!", icon: "🎬",
+      label: "Coupez!", icon: I.cinema,
       unrated: true,
       strict: true,     // chacun doit remplir chaque rôle : pas de placement hors poste
       unit: "talent", thisUnit: "ce talent",
-      endTitle: "🎬 Les castings sont prêts !",
+      endTitle: `${I.cinema} Les castings sont prêts !`,
       // Genre du film, tiré au sort à chaque partie et imposé aux deux joueurs.
       briefLabel: "Genre imposé",
       briefs: ["Comédie romantique", "Comédie", "Action", "Film d'auteur", "Horreur", "Aventure", "Science-fiction", "Thriller", "Drame", "Western", "Fantastique", "Policier", "Comédie musicale", "Film de guerre"],
@@ -123,11 +160,11 @@
       formations: { casting: { label: "2 premiers rôles · 2 seconds rôles · réalisation · musique", slots: ["L", "L", "S", "S", "R", "C"] } },
       positions: [["Acteur", "Acteurs"], ["Actrice", "Actrices"], ["Réalisateur", "Réalisateurs"], ["Réalisatrice", "Réalisatrices"], ["Compositeur", "Compositeurs"], ["Compositrice", "Compositrices"]],
       // Le métier reste visible sur la carte mystère : sans lui, impossible de savoir pour quel rôle on enchérit.
-      job: p => (/^(Acteur|Actrice)$/.test(p.pos) ? "🎭 Acteur ou actrice" : /^R/.test(p.pos) ? "🎬 Réalisation" : "🎼 Musique"),
+      job: p => (/^(Acteur|Actrice)$/.test(p.pos) ? `${I.mask} Acteur ou actrice` : /^R/.test(p.pos) ? `${I.cinema} Réalisation` : `${I.note} Musique`),
       cats: [
-        { id: "date", label: "Date de naissance", short: "Naissance", icon: "📅", values: p => (p.date ? [p.date.replace("Naissance : ", "")] : []) },
-        { id: "nationalite", label: "Pays", icon: "🌍", values: p => [p.nat] },
-        { id: "film", label: "Film", icon: "🎞️", values: p => p.films || [] },
+        { id: "date", label: "Date de naissance", short: "Naissance", icon: I.calendar, values: p => (p.date ? [p.date.replace("Naissance : ", "")] : []) },
+        { id: "nationalite", label: "Pays", icon: I.globe, values: p => [p.nat] },
+        { id: "film", label: "Film", icon: I.film, values: p => p.films || [] },
       ],
     },
   };
@@ -413,6 +450,7 @@
   // ---------- Rendu ----------
   function render() {
     $app.className = `screen-${S.screen}`;
+    document.documentElement.dataset.theme = S.sport;
     $app.innerHTML = { home: viewHome, setup: viewSetup, draft: viewDraft, end: viewEnd, pokedex: viewPokedex }[S.screen]();
     if (S.screen === "pokedex") filterPokedex();
   }
@@ -430,7 +468,7 @@
         <span class="topbar-spacer"></span>
       </header>
       <section class="pokedex">
-        <h2>📖 Pokédex <small><span id="pk-count">${list.length}</span> ${unit()}s</small></h2>
+        <h2>${I.book} Pokédex <small><span id="pk-count">${list.length}</span> ${unit()}s</small></h2>
         ${sportSwitch()}
         <div class="pk-tools">
           <input type="search" data-search placeholder="Rechercher un ${unit()}…" value="${esc(S.pokeQ)}" autocomplete="off" aria-label="Rechercher un ${unit()}">
@@ -506,13 +544,13 @@
           </button>
           <button class="mode" data-action="setup" data-mode="special">
             <span class="mode-tag">${sport().icon} ${sport().label}</span>
-            <span class="mode-icon lock">🕶️</span>
+            <span class="mode-icon lock">${I.glasses}</span>
             <span class="mode-title">Special One</span>
             <span class="mode-desc">${sport().desc?.special || "Les joueurs sont connus, mais pas leur note : elle n'est révélée qu'une fois l'enchère close."}</span>
             <span class="mode-cta">Jouer →</span>
           </button>
         </div>
-        <button class="pokedex-link" data-action="pokedex">📖 Pokédex ${sport().label} <small>${sport().db.length} ${unit()}s${rated() ? " et leurs notes" : ""}</small></button>
+        <button class="pokedex-link" data-action="pokedex">${I.book} Pokédex ${sport().label} <small>${sport().db.length} ${unit()}s${rated() ? " et leurs notes" : ""}</small></button>
       </section>`;
   }
 
@@ -676,10 +714,10 @@
           <div class="m-photo">${photo(c.p)}${rated() ? `<span class="m-rating">${placing ? c.p.r : eff(c)}</span>` : ""}</div>
           <div class="m-name">${esc(c.p.name)}</div>
           <div class="hint">${who(c.p)}</div>
-          ${!rated() && !placing && hasRoles() ? `<p class="placed ok">✅ ${sport().slot[slots()[c.slot]].label}</p>` : ""}
+          ${!rated() && !placing && hasRoles() ? `<p class="placed ok">${I.check} ${sport().slot[slots()[c.slot]].label}</p>` : ""}
           ${placing || !rated() || !hasRoles() ? "" : `<p class="placed ${fits(c) ? "ok" : "off"}">${fits(c)
-            ? `✅ Placé en ${sport().slot[slots()[c.slot]].label} : bon poste`
-            : `⚠️ Placé en ${sport().slot[slots()[c.slot]].label} : hors poste, −${HORS_POSTE} (note ${c.p.r} → ${eff(c)})`}</p>`}
+            ? `${I.check} Placé en ${sport().slot[slots()[c.slot]].label} : bon poste`
+            : `${I.alert} Placé en ${sport().slot[slots()[c.slot]].label} : hors poste, −${HORS_POSTE} (note ${c.p.r} → ${eff(c)})`}</p>`}
           ${clueList(c.clues)}
         </div>`
       : `<div class="mystery ${lead}">
@@ -694,10 +732,10 @@
         </div>`;
 
     const won = c.owner === null ? "" : c.how === "auto"
-      ? `📦 ${sport().strict ? "Ce rôle est déjà pourvu chez l'adversaire" : "L'équipe adverse est complète"} : <b class="p${c.owner}c">${name(c.owner)}</b> récupère ${thisUnit()}.`
+      ? `${I.box} ${sport().strict ? "Ce rôle est déjà pourvu chez l'adversaire" : "L'équipe adverse est complète"} : <b class="p${c.owner}c">${name(c.owner)}</b> récupère ${thisUnit()}.`
       : c.price
-        ? `🔨 Adjugé à <b class="p${c.owner}c">${name(c.owner)}</b> pour <b>${pts(c.price)}</b>.`
-        : `🎁 <b class="p${c.owner}c">${name(c.owner)}</b> récupère ${thisUnit()} gratuitement.`;
+        ? `${I.hammer} Adjugé à <b class="p${c.owner}c">${name(c.owner)}</b> pour <b>${pts(c.price)}</b>.`
+        : `${I.gift} <b class="p${c.owner}c">${name(c.owner)}</b> récupère ${thisUnit()} gratuitement.`;
     const types = placing ? [...new Set(placeable(c.owner, c).map(k => slots()[k]))] : [];
     const last = !S.pool.some(x => x.owner === null);
 
@@ -715,7 +753,7 @@
 
     return `
       <header class="topbar">
-        <button class="ghost" data-action="quit">✕ Quitter</button>
+        <button class="ghost" data-action="quit">${I.close} Quitter</button>
         ${logo(false)}
         <span class="counter">${Math.min(done + (revealing ? 0 : 1), S.pool.length)} / ${S.pool.length}</span>
       </header>
@@ -752,7 +790,7 @@
         <button class="ghost" data-action="setup">Réglages</button>
       </header>
       <section class="end">
-        <h2 class="winner">${winner < 0 ? "🤝 Égalité parfaite !" : `🏆 <span class="p${winner}c">${name(winner)}</span> remporte le draft !`}</h2>
+        <h2 class="winner">${winner < 0 ? `${I.equal} Égalité parfaite !` : `${I.trophy} <span class="p${winner}c">${name(winner)}</span> remporte le draft !`}</h2>
         ${winner >= 0 && gap ? `<p class="gap">+${gap} pts de note d'avance</p>` : ""}
         ${tieNote}
         <div class="teams">
