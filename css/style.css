@@ -93,7 +93,7 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
 .mode-tag { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
 .mode-icon { height: 64px; display: block; }
 .mode-icon .silhouette { height: 64px; width: auto; }
-.mode-icon.lock { font-size: 2.6rem; line-height: 64px; }
+.mode-icon.lock { font-size: 2.6rem; line-height: 64px; filter: drop-shadow(0 0 6px rgba(255, 210, 90, .9)) drop-shadow(0 0 14px rgba(255, 210, 90, .5)); }
 .mode-title { font-family: var(--display); font-size: 1.4rem; }
 .mode-desc { color: var(--muted); }
 .mode-cta { margin-top: 6px; color: var(--gold); font-weight: 700; }
@@ -192,10 +192,10 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
 .coins b { font-family: var(--display); font-size: 1.6rem; color: var(--gold); font-weight: 400; }
 .slots { display: flex; flex-wrap: wrap; gap: 8px; }
 .slot {
-  position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1px dashed var(--line);
-  flex: none; display: grid; place-items: center;
+  position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1.5px dashed #6a55a3;
+  background: rgba(255, 255, 255, .04); flex: none; display: grid; place-items: center;
 }
-.slot small { font-size: .65rem; color: var(--muted); font-weight: 700; }
+.slot small { font-size: .65rem; color: #cfc3ea; font-weight: 700; }
 .slot.filled { border: 2px solid var(--p0); }
 .slot.filled.off { border-style: dashed; }
 .p1 .slot.filled { border-color: var(--p1); }
@@ -259,6 +259,9 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
 }
 .act-msg { margin: 0 0 4px; font-size: 1.05rem; }
 .act-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; }
+.off-place { border-style: dashed; color: var(--muted); }
+.off-place .off-txt { color: var(--p1); font-weight: 700; }
+.gap { text-align: center; color: var(--gold); font-weight: 700; margin: -6px 0 12px; }
 .credit { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 24px; opacity: .7; }
 
 /* ---------- Fin ---------- */
@@ -300,6 +303,7 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
   .slots { gap: 4px; }
   .slot { width: 30px; height: 30px; }
   .slot em { display: none; }
+  .m-photo { aspect-ratio: 16 / 9; }
   .coins b { font-size: 1.2rem; }
   .topbar .logo { font-size: 1rem; }
   .sport-switch button { padding: 8px 11px; font-size: .9rem; }

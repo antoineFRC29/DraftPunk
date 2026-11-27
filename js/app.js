@@ -704,7 +704,9 @@
       ? `<p class="act-msg">${won}</p>
          <p class="act-msg"><b class="p${c.owner}c">${name(c.owner)}</b>, à quel ${rated() ? "poste" : "rôle"} le places-tu ?</p>
          ${rated() ? `<p class="hint">Hors de son vrai poste, il perd ${HORS_POSTE} points de note.</p>` : ""}
-         <div class="act-row">${types.map(t => `<button class="primary p${c.owner}bg" data-action="place" data-type="${t}">${sport().slot[t].label}</button>`).join("")}</div>`
+         <div class="act-row">${types.sort((a, b) => fitsSlot(b, c.p) - fitsSlot(a, c.p)).map(t => !rated() || fitsSlot(t, c.p)
+           ? `<button class="primary p${c.owner}bg" data-action="place" data-type="${t}">${sport().slot[t].label}${rated() ? " ✓" : ""}</button>`
+           : `<button class="ghost off-place" data-action="place" data-type="${t}">${sport().slot[t].label} <span class="off-txt">−${HORS_POSTE}</span></button>`).join("")}</div>`
       : revealing
         ? `<p class="act-msg">${won}</p>
            <div class="act-row"><button class="primary" data-action="next" autofocus>${last ? "Voir le résultat →" : `${unit()[0].toUpperCase()}${unit().slice(1)} suivant →`}</button></div>`
@@ -721,8 +723,7 @@
       <section class="stage">
         ${face}
         <div class="action">${action}</div>
-      </section>
-      <p class="credit">${rated() ? "Photos et mensurations" : "Photos et dates"} : Wikipedia / Wikidata</p>`;
+      </section>`;
   }
 
   function viewEnd() {
@@ -730,6 +731,8 @@
     const score = i => teamOf(i).reduce((s, c) => s + eff(c), 0);
     const sc = [score(0), score(1)];
     const winner = sc[0] === sc[1] ? (S.budget[0] === S.budget[1] ? -1 : S.budget[0] > S.budget[1] ? 0 : 1) : sc[0] > sc[1] ? 0 : 1;
+    const avg = i => (sc[i] / (teamOf(i).length || 1)).toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+    const gap = Math.abs(sc[0] - sc[1]);
     const tieNote = sc[0] === sc[1] && winner >= 0 ? `<p class="hint center">Égalité au score, départagé par les points restants.</p>` : "";
     const team = i => teamOf(i).sort((a, b) => a.slot - b.slot).map((c, k) => `
       <div class="reveal" style="animation-delay:${k * 120 + i * 60}ms">
@@ -749,15 +752,16 @@
       </header>
       <section class="end">
         <h2 class="winner">${winner < 0 ? "🤝 Égalité parfaite !" : `🏆 <span class="p${winner}c">${name(winner)}</span> remporte le draft !`}</h2>
+        ${winner >= 0 && gap ? `<p class="gap">+${gap} pts de note d'avance</p>` : ""}
         ${tieNote}
         <div class="teams">
           ${[0, 1].map(i => `
             <div class="team p${i} ${winner === i ? "win" : ""}">
               <div class="team-head">
                 <span class="pname">${name(i)}</span>
-                <span class="total">${sc[i]}<small> pts note</small></span>
+                <span class="total">${avg(i)}<small> de moyenne</small></span>
               </div>
-              <p class="hint">${S.cfg.budget - S.budget[i]} pts dépensés · ${S.budget[i]} restants</p>
+              <p class="hint">${sc[i]} pts de note au total · ${S.cfg.budget - S.budget[i]} pts dépensés · ${S.budget[i]} restants</p>
               ${team(i)}
             </div>`).join("")}
         </div>
@@ -765,7 +769,6 @@
           <button class="primary big" data-action="replay">Rejouer</button>
           <button class="ghost" data-action="setup">Changer les réglages</button>
         </div>
-        <p class="credit">${rated() ? "Photos et mensurations" : "Photos et dates"} : Wikipedia / Wikidata</p>
       </section>`;
   }
 
