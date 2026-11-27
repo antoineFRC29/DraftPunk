@@ -201,7 +201,8 @@
 
   if (SPORTS[S.cfg.sport]) S.sport = S.cfg.sport;
 
-  const name = i => esc(S.cfg.names[i] || `Joueur ${i + 1}`);
+  const NAME_MAX = 12;
+  const name = i => esc((S.cfg.names[i] || "").trim().slice(0, NAME_MAX) || `Joueur ${i + 1}`);
   const teamOf = i => S.pool.filter(c => c.owner === i);
   const sport = () => SPORTS[S.sport];
   const unit = () => sport().unit || "joueur";
@@ -398,7 +399,7 @@
   });
   document.addEventListener("input", e => {
     const i = e.target.dataset.name;
-    if (i !== undefined) S.cfg.names[Number(i)] = e.target.value.slice(0, 20);
+    if (i !== undefined) S.cfg.names[Number(i)] = e.target.value.slice(0, NAME_MAX);
     if (e.target.dataset.search !== undefined) {
       S.pokeQ = e.target.value;
       filterPokedex();
@@ -533,7 +534,7 @@
           <div class="names">
             ${[0, 1].map(i => `
               <label class="name p${i}"><span>Joueur ${i + 1}</span>
-                <input data-name="${i}" value="${esc(c.names[i])}" maxlength="20" autocomplete="off">
+                <input data-name="${i}" value="${esc(c.names[i].slice(0, NAME_MAX))}" maxlength="${NAME_MAX}" autocomplete="off">
               </label>`).join("")}
           </div>
         </div>

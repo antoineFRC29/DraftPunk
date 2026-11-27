@@ -178,7 +178,7 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
 .chip.off { background: rgba(255, 61, 129, .25); color: var(--p1); }
 
 /* ---------- Draft ---------- */
-.teams-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.teams-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
 .team-bar {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
   border-top: 4px solid var(--p0); transition: box-shadow .2s;
@@ -186,7 +186,7 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
 .team-bar.p1 { border-top-color: var(--p1); }
 .team-bar.active.p0 { box-shadow: 0 0 0 1px var(--p0), 0 10px 40px -16px var(--p0); }
 .team-bar.active.p1 { box-shadow: 0 0 0 1px var(--p1), 0 10px 40px -16px var(--p1); }
-.tb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.tb-head { min-width: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .pname { font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .coins { color: var(--muted); white-space: nowrap; }
 .coins b { font-family: var(--display); font-size: 1.6rem; color: var(--gold); font-weight: 400; }
@@ -272,7 +272,7 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
 .team { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--p0); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .team.p1 { border-top-color: var(--p1); }
 .team.win { box-shadow: 0 0 0 1px var(--gold), 0 20px 60px -24px var(--gold); }
-.team-head { display: flex; justify-content: space-between; align-items: baseline; }
+.team-head { min-width: 0; gap: 8px; display: flex; justify-content: space-between; align-items: baseline; }
 .total { font-family: var(--display); font-size: 2rem; color: var(--gold); }
 .total small { font-family: var(--font); font-size: .8rem; color: var(--muted); }
 .reveal {
@@ -305,6 +305,8 @@ button.mode:hover { transform: translateY(-3px); border-color: var(--gold); box-
   .slot em { display: none; }
   .m-photo { aspect-ratio: 16 / 9; }
   .coins b { font-size: 1.2rem; }
+  .coins { font-size: .8rem; }
+  .team-bar .pname { font-size: .9rem; }
   .topbar .logo { font-size: 1rem; }
   .sport-switch button { padding: 8px 11px; font-size: .9rem; }
   .topbar-spacer, .counter { min-width: 0; width: auto; }
