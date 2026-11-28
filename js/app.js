@@ -447,12 +447,45 @@
     if (e.target.tagName === "IMG" && e.target.dataset.photo !== undefined) e.target.replaceWith(silhouette());
   }, true);
 
+  // Photo chargée : on retire le reflet de chargement et on l'affiche en fondu.
+  document.addEventListener("load", e => {
+    if (e.target.tagName === "IMG" && e.target.dataset.photo !== undefined) e.target.classList.add("ok");
+  }, true);
+
+  const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const buzz = pattern => { try { navigator.vibrate?.(pattern); } catch {} };
+
+  // La note révélée monte de 0 jusqu'à sa valeur.
+  function countUp(el) {
+    const to = Number(el.textContent);
+    if (!Number.isFinite(to) || calm()) return;
+    const t0 = performance.now() + 220, dur = 750;
+    el.textContent = "0";
+    const tick = now => {
+      const k = Math.min(1, Math.max(0, (now - t0) / dur));
+      el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1 && el.isConnected) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // Index de la carte dont la révélation a déjà été jouée (animation, compteur, vibration).
+  let shownReveal = null;
+
   // ---------- Rendu ----------
   function render() {
     $app.className = `screen-${S.screen}`;
     document.documentElement.dataset.theme = S.sport;
     $app.innerHTML = { home: viewHome, setup: viewSetup, draft: viewDraft, end: viewEnd, pokedex: viewPokedex }[S.screen]();
     if (S.screen === "pokedex") filterPokedex();
+    $app.querySelectorAll("img[data-photo]").forEach(img => { if (img.complete && img.naturalWidth) img.classList.add("ok"); });
+    if (S.screen !== "draft" || S.reveal === null) { shownReveal = null; return; }
+    if (S.reveal === shownReveal) return;
+    shownReveal = S.reveal;
+    const rating = $app.querySelector(".mystery.revealed .m-rating");
+    if (rating) countUp(rating);
+    const c = S.pool[S.reveal];
+    buzz(c.price ? [35, 60, 25] : 25);
   }
 
   // ---------- Pokédex ----------
@@ -710,7 +743,7 @@
     const lead = S.auction ? `lead-p${S.auction.leader}` : "";
 
     const face = revealing
-      ? `<div class="mystery revealed p${c.owner}">
+      ? `<div class="mystery revealed p${c.owner} ${S.reveal !== shownReveal ? "flip" : ""}">
           <div class="m-photo">${photo(c.p)}${rated() ? `<span class="m-rating">${placing ? c.p.r : eff(c)}</span>` : ""}</div>
           <div class="m-name">${esc(c.p.name)}</div>
           <div class="hint">${who(c.p)}</div>
