@@ -25,6 +25,9 @@
 :root[data-theme="rugby"] { --accent: #6f8cff; }
 :root[data-theme="music"] { --accent: #b26bff; }
 :root[data-theme="cinema"] { --accent: #d9dce4; }
+:root[data-theme="games"] { --accent: #b4f03c; }
+:root[data-theme="songs"] { --accent: #f08cff; }
+:root[data-theme="films"] { --accent: #ff6b5b; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -67,6 +70,18 @@ body::after {
 :root[data-theme="cinema"] body::after {
   opacity: .12; background-size: 180px; background-repeat: repeat;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root[data-theme="games"] body::after {
+  opacity: .06; background-size: 32px 32px; background-repeat: repeat;
+  background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+}
+:root[data-theme="songs"] body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 900' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M0 300c120-90 240 90 360 0s240-90 360 0 240 90 360 0 240-90 320 0M0 380c120-60 240 60 360 0s240-60 360 0 240 60 360 0 240-60 320 0M0 460c120-30 240 30 360 0s240-30 360 0 240 30 360 0 240-30 320 0'/%3E%3C/svg%3E");
+}
+:root[data-theme="films"] body::after {
+  opacity: .06; background-size: auto;
+  background-image: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 4px);
 }
 
 /* Icônes au trait */
@@ -294,6 +309,13 @@ button.mode:hover { transform: translateY(-3px); border-color: color-mix(in srgb
 }
 .m-photo .silhouette { height: 92%; width: auto; }
 .m-photo .photo { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+/* Jaquettes, pochettes et affiches : affichées en entier sur la carte. */
+:root:is([data-theme="games"], [data-theme="songs"], [data-theme="films"]) .m-photo .photo { position: absolute; inset: 0; object-fit: contain; object-position: center; }
+.cover-ph { position: relative; display: grid; place-items: center; width: 100%; height: 100%; color: color-mix(in srgb, var(--accent) 55%, #6a55a3); }
+.cover-ph .i { width: 52%; height: 52%; stroke-width: 1.2; }
+.cover-ph b { position: absolute; font-family: var(--display); font-weight: 400; color: var(--gold); font-size: clamp(.8rem, 18cqw, 2.6rem); right: 18%; bottom: 14%; }
+.m-photo .cover-ph, .slot .cover-ph, .pk-photo .cover-ph, .rv-photo .cover-ph { container-type: inline-size; }
+.m-photo .silhouette.cover-ph { width: 100%; height: 100%; }
 .sil-q { font-family: var(--display); font-size: 40px; fill: var(--gold); }
 /* Retournement 3D, joué une seule fois par révélation, sur le GPU (transform et opacité seulement). */
 .mystery.flip { animation: cardflip .75s cubic-bezier(.22, 1, .36, 1) both; will-change: transform; backface-visibility: hidden; }
@@ -396,6 +418,7 @@ img.photo.ok { opacity: 1; }
   .slot { width: 30px; height: 30px; }
   .slot em { display: none; }
   .m-photo { aspect-ratio: 16 / 9; }
+  :root:is([data-theme="games"], [data-theme="songs"], [data-theme="films"]) .m-photo { aspect-ratio: 5 / 4; }
   /* Barre d'enchère collée en bas, à portée de pouce. */
   .action {
     position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 5;

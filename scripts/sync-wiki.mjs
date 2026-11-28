@@ -4,7 +4,7 @@
 //   Artistes (js/music.js -> js/wiki-music.js) : date de naissance ou de formation, photo.
 //   Cinéma   (js/cinema.js -> js/wiki-cinema.js) : date de naissance, photo.
 //   Rugby    (js/rugby.js -> js/wiki-rugby.js) : taille, poids, naissance, clubs, sélections, photo.
-// Usage : node scripts/sync-wiki.mjs [--sport nba|music|cinema|rugby]            (tous les joueurs)
+// Usage : node scripts/sync-wiki.mjs [--sport nba|music|cinema|rugby|games|songs|films]            (tous les joueurs)
 //         node scripts/sync-wiki.mjs [--sport nba|music|cinema|rugby] --new      (seulement ceux absents du fichier généré)
 //         node scripts/sync-wiki.mjs [--sport nba|music|cinema|rugby] "Nom" ...  (seulement ces joueurs)
 //         node scripts/sync-wiki.mjs [--sport nba|music|cinema|rugby] --from 140 (reprise à partir du rang 140)
@@ -247,6 +247,25 @@ const SPORTS = {
       const birth = claim(claims, "P569");
       if (birth) entry.date = `Naissance : ${frenchDate(birth)}`;
     },
+  },
+  // Thèmes « top 3 » : seulement la jaquette, la pochette ou l'affiche, et le lien vers la page.
+  games: {
+    data: "js/games.js", dataVar: "GAMES", out: "js/wiki-games.js", outVar: "WIKI_GAMES",
+    required: ["photo"],
+    langs: ["en", "fr"],
+    accepts: sum => /\bgame\b|jeu vidéo|jeu de|tamagotchi|roblox/i.test(`${sum.description} ${sum.extract}`),
+  },
+  songs: {
+    data: "js/songs.js", dataVar: "SONGS", out: "js/wiki-songs.js", outVar: "WIKI_SONGS",
+    required: ["photo"],
+    langs: ["en", "fr"],
+    accepts: sum => /song|single|instrumental|chanson|titre|morceau/i.test(`${sum.description} ${sum.extract}`),
+  },
+  films: {
+    data: "js/films.js", dataVar: "FILMS", out: "js/wiki-films.js", outVar: "WIKI_FILMS",
+    required: ["photo"],
+    langs: ["en", "fr"],
+    accepts: sum => /\bfilm\b|movie/i.test(`${sum.description} ${sum.extract}`),
   },
 };
 

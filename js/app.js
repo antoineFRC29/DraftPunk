@@ -35,9 +35,28 @@
     alert: '<path d="M12 3.5l9 16.5H3zM12 10v4M12 17v.3"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     equal: '<path d="M5 9h14M5 15h14"/>',
+    gamepad: '<path d="M6.5 8h11a4 4 0 0 1 3.9 4.8l-.9 4.4a2.3 2.3 0 0 1-4.1.9L14.5 16h-5l-1.9 2.1a2.3 2.3 0 0 1-4.1-.9l-.9-4.4A4 4 0 0 1 6.5 8zM8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01"/>',
+    cassette: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><circle cx="15.5" cy="11" r="2"/><path d="M10.5 11h3M6 19l1.5-3.5h9L18 19"/>',
+    vhs: '<rect x="2.5" y="6" width="19" height="12" rx="1.5"/><rect x="6" y="9" width="12" height="4.5" rx="1"/><path d="M9 11.25h.01M15 11.25h.01M5 18v-2M19 18v-2"/>',
+    building: '<path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7.5 8v.01M7.5 12v.01M7.5 16v.01M16 13v.01M16 17v.01"/>',
+    tag: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
   const I = Object.fromEntries(Object.keys(ICON_PATHS).map(k => [k, ic(k)]));
+
+  // Thèmes « top 3 » : pas de note ni de poste, chacun compose son top 3 ; le genre sert de filtre au Pokédex.
+  function top3(cfg) {
+    const genres = [...new Set(cfg.db.map(p => p.pos))].sort((a, b) => a.localeCompare(b, "fr"));
+    return {
+      unrated: true,
+      cover: true,
+      ...cfg,
+      slot: { A: { label: "Top 3", short: "★", fits: genres } },
+      formations: { top3: { label: "Top 3", slots: ["A", "A", "A"] } },
+      positions: genres.map(g => [g, g]),
+    };
+  }
 
   // Malus de note pour un joueur placé hors de son poste.
   const HORS_POSTE = 10;
@@ -167,6 +186,63 @@
         { id: "film", label: "Film", icon: I.film, values: p => p.films || [] },
       ],
     },
+    games: top3({
+      label: "Micromania", icon: I.gamepad,
+      unit: "jeu", units: "jeux", thisUnit: "ce jeu",
+      endTitle: `${I.gamepad} Les tops 3 sont prêts !`,
+      desc: {
+        mystery: "Enchéris sur des jeux vidéo dont tu ne connais que quelques indices. Compose ton top 3.",
+        special: "Les jeux sont connus d'avance : à toi de les arracher à l'enchère pour composer ton top 3.",
+      },
+      db: buildDB(GAMES, WIKI_GAMES),
+      who: p => `${p.studio} · ${p.year}`,
+      cats: [
+        { id: "annee", label: "Année de sortie", short: "Sortie", icon: I.calendar, values: p => [String(p.year)] },
+        { id: "studio", label: "Studio", icon: I.building, values: p => [p.studio] },
+        { id: "plateforme", label: "Plateforme", icon: I.gamepad, values: p => p.platforms || [] },
+        { id: "genre", label: "Genre", icon: I.tag, values: p => [p.pos] },
+        { id: "pays", label: "Pays du studio", short: "Pays", icon: I.globe, values: p => [p.nat] },
+        { id: "createur", label: "Créateur", icon: I.user, values: p => (p.creator ? [p.creator] : []) },
+      ],
+    }),
+    songs: top3({
+      label: "Mixtape Mp3", icon: I.cassette,
+      unit: "titre", thisUnit: "ce titre",
+      endTitle: `${I.cassette} Les mixtapes sont prêtes !`,
+      desc: {
+        mystery: "Enchéris sur des chansons dont tu ne connais que quelques indices. Compose ton top 3.",
+        special: "Les chansons sont connues d'avance : à toi de les arracher à l'enchère pour composer ton top 3.",
+      },
+      db: buildDB(SONGS, WIKI_SONGS),
+      who: p => `${p.artist} · ${p.year}`,
+      cats: [
+        { id: "annee", label: "Année de sortie", short: "Sortie", icon: I.calendar, values: p => [String(p.year)] },
+        { id: "interprete", label: "Interprète", icon: I.music, values: p => [p.artist] },
+        { id: "album", label: "Album", icon: I.disc, values: p => (p.album ? [p.album] : []) },
+        { id: "genre", label: "Genre", icon: I.tag, values: p => [p.pos] },
+        { id: "pays", label: "Pays de l'interprète", short: "Pays", icon: I.globe, values: p => [p.nat] },
+      ],
+    }),
+    films: top3({
+      label: "Video Futur", icon: I.vhs,
+      unit: "film", thisUnit: "ce film",
+      endTitle: `${I.vhs} Les vidéothèques sont prêtes !`,
+      desc: {
+        mystery: "Enchéris sur des films dont tu ne connais que quelques indices. Compose ton top 3.",
+        special: "Les films sont connus d'avance : à toi de les arracher à l'enchère pour composer ton top 3.",
+      },
+      db: buildDB(FILMS, WIKI_FILMS),
+      who: p => `${p.director} · ${p.year}`,
+      cats: [
+        { id: "annee", label: "Année de sortie", short: "Sortie", icon: I.calendar, values: p => [String(p.year)] },
+        { id: "realisation", label: "Réalisation", icon: I.cinema, values: p => [p.director] },
+        { id: "casting", label: "Acteur ou actrice", short: "Casting", icon: I.mask, values: p => p.cast || [] },
+        { id: "genre", label: "Genre", icon: I.tag, values: p => [p.pos] },
+        { id: "pays", label: "Pays", icon: I.globe, values: p => [p.nat] },
+        { id: "musique", label: "Musique", icon: I.note, values: p => (p.composer ? [p.composer] : []) },
+        { id: "recompense", label: "Récompense", icon: I.trophy, values: p => p.awards || [] },
+      ],
+    }),
   };
   const allOn = sp => Object.fromEntries(SPORTS[sp].cats.map(c => [c.id, true]));
 
@@ -175,7 +251,7 @@
     cats: Object.fromEntries(Object.keys(SPORTS).map(sp => [sp, allOn(sp)])),
     nClues: 3,
     budget: 20,
-    formation: { foot: "2-2", nba: "classique", rugby: "libre", music: "lineup", cinema: "casting" },
+    formation: { foot: "2-2", nba: "classique", rugby: "libre", music: "lineup", cinema: "casting", games: "top3", songs: "top3", films: "top3" },
   };
 
   // ---------- Utilitaires ----------
@@ -223,7 +299,7 @@
   const S = {
     screen: "home",
     mode: "mystery",
-    sport: "foot",  // foot, nba, rugby, music ou cinema, choisi sur l'accueil
+    sport: "foot",  // clé de SPORTS, choisie sur l'accueil
     cfg: loadCfg(),
     pokePos: "",    // filtre de poste du Pokédex
     pokeQ: "",      // recherche du Pokédex
@@ -243,11 +319,12 @@
   const teamOf = i => S.pool.filter(c => c.owner === i);
   const sport = () => SPORTS[S.sport];
   const unit = () => sport().unit || "joueur";
+  const units = () => sport().units || `${unit()}s`;
   const thisUnit = () => sport().thisUnit || "ce joueur";
   const rated = () => !sport().unrated;
   const hasRoles = () => Object.keys(sport().slot).length > 1;
   // Sous-titre d'un joueur : sans poste (rugby), le pays suffit.
-  const who = p => (p.pos === p.nat ? esc(p.nat) : `${esc(p.pos)} · ${esc(p.nat)}`);
+  const who = p => (sport().who ? esc(sport().who(p)) : p.pos === p.nat ? esc(p.nat) : `${esc(p.pos)} · ${esc(p.nat)}`);
   const cats = () => S.cfg.cats[S.sport];
   const catOf = id => sport().cats.find(c => c.id === id);
   const enabledCats = () => sport().cats.filter(c => cats()[c.id]);
@@ -453,7 +530,8 @@
   }, true);
 
   const calm = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const buzz = pattern => { try { navigator.vibrate?.(pattern); } catch {} };
+  // Le navigateur refuse de vibrer tant que l'utilisateur n'a pas touché la page.
+  const buzz = pattern => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern); } catch {} };
 
   // La note révélée monte de 0 jusqu'à sa valeur.
   function countUp(el) {
@@ -501,7 +579,7 @@
         <span class="topbar-spacer"></span>
       </header>
       <section class="pokedex">
-        <h2>${I.book} Pokédex <small><span id="pk-count">${list.length}</span> ${unit()}s</small></h2>
+        <h2>${I.book} Pokédex <small><span id="pk-count">${list.length}</span> ${units()}</small></h2>
         ${sportSwitch()}
         <div class="pk-tools">
           <input type="search" data-search placeholder="Rechercher un ${unit()}…" value="${esc(S.pokeQ)}" autocomplete="off" aria-label="Rechercher un ${unit()}">
@@ -511,7 +589,7 @@
         </div>
         <ol class="pk-list">
           ${list.map(p => `
-            <li class="pk-row" data-q="${esc(fold(p.name))}" data-pos="${esc(p.pos)}">
+            <li class="pk-row" data-q="${esc(fold([p.name, p.artist, p.director, p.studio].filter(Boolean).join(" ")))}" data-pos="${esc(p.pos)}">
               <span class="pk-photo">${photo(p)}</span>
               <span class="pk-id"><b>${esc(p.name)}</b><span class="hint">${who(p)}</span></span>
               ${rated() ? `<span class="rating">${p.r}</span>` : ""}
@@ -548,6 +626,8 @@
     return t.content.firstElementChild;
   }
   function silhouetteSVG() {
+    // Œuvres (jeux, chansons, films) : l'icône du thème remplace la silhouette humaine.
+    if (sport().cover) return `<span class="silhouette cover-ph" aria-hidden="true">${sport().icon}<b>?</b></span>`;
     return `
       <svg class="silhouette" viewBox="0 0 160 180" aria-hidden="true">
         <defs><linearGradient id="sil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3f99"/><stop offset="1" stop-color="#2a1a4f"/></linearGradient></defs>
@@ -583,7 +663,7 @@
             <span class="mode-cta">Jouer →</span>
           </button>
         </div>
-        <button class="pokedex-link" data-action="pokedex">${I.book} Pokédex ${sport().label} <small>${sport().db.length} ${unit()}s${rated() ? " et leurs notes" : ""}</small></button>
+        <button class="pokedex-link" data-action="pokedex">${I.book} Pokédex ${sport().label} <small>${sport().db.length} ${units()}${rated() ? " et leurs notes" : ""}</small></button>
       </section>`;
   }
 
@@ -704,8 +784,8 @@
   function actionPanel(ph) {
     if (ph.type === "free") {
       const msg = ph.both
-        ? `Plus personne n'a de points : on se répartit les derniers ${unit()}s gratuitement.`
-        : `${name(ph.other)} n'a plus de points et récupèrera les ${unit()}s que tu laisses.`;
+        ? `Plus personne n'a de points : on se répartit les derniers ${units()} gratuitement.`
+        : `${name(ph.other)} n'a plus de points et récupèrera les ${units()} que tu laisses.`;
       return `
         <p class="act-msg"><b class="p${ph.picker}c">${name(ph.picker)}</b>, tu prends ${thisUnit()} ?</p>
         <p class="hint">${msg}</p>

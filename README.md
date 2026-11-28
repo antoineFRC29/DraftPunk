@@ -1,6 +1,6 @@
 # Draft Punk
 
-Jeu de draft à tour de rôle pour 2 joueurs, sur le même écran. Cinq thèmes (**football**, **NBA**, **rugby**, **DOUREUHHH** et **Coupez!**), deux modes (**Mystery Machine** et **Special One**), plus un **Pokédex** par thème.
+Jeu de draft à tour de rôle pour 2 joueurs, sur le même écran. Huit thèmes (**football**, **NBA**, **rugby**, **DOUREUHHH**, **Coupez!**, **Micromania**, **Mixtape Mp3** et **Video Futur**), deux modes (**Mystery Machine** et **Special One**), plus un **Pokédex** par thème.
 
 ## Lancer
 
@@ -48,6 +48,14 @@ On monte un film : 2 premiers rôles, 2 seconds rôles, une réalisation et une 
 - **Mystery Machine** : talents cachés. Indices : date de naissance, pays, film.
 - **Special One** : talents connus d'avance.
 
+## Micromania, Mixtape Mp3 et Video Futur
+
+Trois thèmes « top 3 » : chaque joueur compose son top 3 de jeux vidéo, de chansons ou de films. Pas de note ni de vainqueur, comme pour DOUREUHHH : on compare les tops à la fin. Six œuvres sont tirées par partie.
+
+- **Micromania** : année de sortie, studio, plateforme, genre, pays du studio, créateur.
+- **Mixtape Mp3** : année, interprète, album, genre, pays de l'interprète.
+- **Video Futur** : année, réalisation, acteurs, genre, pays, compositeur, récompenses (Oscar, Palme d'or, César, Lion d'or, Ours d'or).
+
 ## Special One
 
 Mêmes règles que Mystery Machine, mais les joueurs sont connus (photo, nom, poste, sélection) : seule leur note reste cachée, et elle n'est révélée qu'une fois l'enchère close.
@@ -63,7 +71,8 @@ Accessible depuis l'accueil : les ~380 joueurs de la base avec leur note, triés
 - `js/rugby.js` : ~330 joueurs de rugby (pays, note `r`, titres).
 - `js/music.js` : ~320 artistes (genre, nationalité, 3 titres, 3 albums).
 - `js/cinema.js` : ~420 talents (métier, pays, 5 films).
-- `js/wiki.js`, `js/wiki-nba.js`, `js/wiki-rugby.js`, `js/wiki-music.js` et `js/wiki-cinema.js` : générés depuis Wikipedia / Wikidata (photo, lien, naissance ou formation ; taille, sélections et clubs pour le foot ; taille, franchises, draft et université pour la NBA ; taille, poids, clubs et sélections pour le rugby). Ne pas les éditer à la main :
+- `js/games.js` : ~310 jeux vidéo ; `js/songs.js` : ~320 chansons ; `js/films.js` : ~300 films.
+- `js/wiki.js`, `js/wiki-nba.js`, `js/wiki-rugby.js`, `js/wiki-music.js`, `js/wiki-cinema.js`, `js/wiki-games.js`, `js/wiki-songs.js` et `js/wiki-films.js` : générés depuis Wikipedia / Wikidata (photo, lien, naissance ou formation ; taille, sélections et clubs pour le foot ; taille, franchises, draft et université pour la NBA ; taille, poids, clubs et sélections pour le rugby). Ne pas les éditer à la main :
 
 ```bash
 node scripts/sync-wiki.mjs          # tous les joueurs
@@ -72,6 +81,9 @@ node scripts/sync-wiki.mjs --sport nba --new     # idem pour la NBA
 node scripts/sync-wiki.mjs --sport rugby --new   # idem pour le rugby
 node scripts/sync-wiki.mjs --sport music --new   # idem pour les artistes
 node scripts/sync-wiki.mjs --sport cinema --new  # idem pour le cinéma
+node scripts/sync-wiki.mjs --sport games --new   # jaquettes des jeux vidéo
+node scripts/sync-wiki.mjs --sport songs --new   # pochettes des chansons
+node scripts/sync-wiki.mjs --sport films --new   # affiches des films
 ```
 
 Les photos viennent de Wikimedia Commons (licences libres).
